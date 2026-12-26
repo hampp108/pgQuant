@@ -132,6 +132,9 @@ Equal risk contribution: every asset contributes the same share of portfolio vol
 
 ### `pgquant_hrp_optimize(cov_matrix DOUBLE PRECISION[])`
 Hierarchical risk parity, following López de Prado (2016). It clusters assets by correlation distance `d_ij = sqrt(0.5 * (1 - rho_ij))`, reorders them so similar assets sit together, then splits the ordered list in half repeatedly, allocating between the two halves in inverse proportion to their variance.
+
+Average linkage uses a nearest-neighbor chain and stores `N * (N - 1) / 2` distances. The chain takes O(N²) time. If nearest neighbors or merge heights tie or fall within the rounding error estimate, clustering restarts with the original first-minimum scan to preserve deterministic ordering. That fallback takes O(N³) time and uses the same packed distance layout. Nearest-neighbor comparisons use a conservative rounding-error estimate, while merge-height comparisons use the actual cluster-tree depths to bound accumulated rounding error. Fallback performance depends on the input and may be slower than the original implementation.
+
 - **Arguments:** `cov_matrix`, flattened `N x N`, symmetric with a strictly positive diagonal.
 - **Returns:** `DOUBLE PRECISION[]`, `N` weights in the input order, summing to `1`.
 - **Example:**
